@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Kas Kelas 01SIFE006 (S1 – S8)</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --accent: #0f4c81;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #059669;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.88; margin-top: 2px; }
+    .btn-download {
+      background: #10b981;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .btn-download:hover { background: #059669; }
+    .container { max-width: 1250px; margin: 20px auto; padding: 0 16px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .card .value { font-size: 1.4rem; font-weight: 700; margin-top: 6px; color: var(--navy); }
+    .card.green .value { color: var(--green); }
+    .card.amber .value { color: #d97706; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 280px;
+      max-width: 100%;
+      font-size: 0.9rem;
+    }
+    .table-wrap {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: center; white-space: nowrap; }
+    th { background: var(--navy); color: #fff; font-weight: 600; position: sticky; top: 0; }
+    td.name-col, th.name-col { text-align: left; position: sticky; left: 0; background: inherit; z-index: 1; }
+    th.name-col { background: var(--navy); z-index: 2; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:nth-child(odd) { background: #ffffff; }
+    td.unpaid { background: var(--red-bg); color: var(--red); font-weight: 600; }
+    td.paid { color: var(--green); font-weight: 600; }
+    tfoot td { background: #e2e8f0; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Laporan Keuangan Kas Kelas 01SIFE006 (S1 – S8)</h1>
+      <p>Bendahara: Franda, Airin &amp; Viola • Sinkron Otomatis dari Bot WhatsApp &amp; Gemini AI</p>
+    </div>
+    <a class="btn-download" href="/download/excel">⬇ Download Excel (.xlsx)</a>
+  </header>
+
+  <div class="container">
+    <div class="cards">
+      <div class="card">
+        <div class="label">Total Kas Masuk (S1 – S8)</div>
+        <div class="value" id="grandIn">Rp 0</div>
+      </div>
+      <div class="card amber">
+        <div class="label">Total Pengeluaran (S1 – S8)</div>
+        <div class="value" id="grandOut">Rp 0</div>
+      </div>
+      <div class="card green">
+        <div class="label">Sisa Uang Kas</div>
+        <div class="value" id="grandBal">Rp 0</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabBar"></div>
+
+    <div class="toolbar">
+      <div id="semSubtitle" style="font-weight: 700; color: var(--navy);"></div>
+      <input type="text" id="searchInput" class="search-box" placeholder="Cari nama mahasiswa / barang..." oninput="renderActiveView()" />
+    </div>
+
+    <div class="table-wrap" id="tableContainer">
+      <p style="padding: 20px; text-align: center; color: var(--muted);">Memuat data kas kelas...</p>
+    </div>
+  </div>
+
+  <script>
+    let appData = null;
+    let activeTab = 'S1';
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRp(num) {
+      if (num === null || num === undefined || num === '') return '-';
+      if (typeof num === 'string') return escapeHtml(num);
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/summary');
+      appData = await res.json();
+      document.getElementById('grandIn').textContent = formatRp(appData.grand_in);
+      document.getElementById('grandOut').textContent = formatRp(appData.grand_out);
+      document.getElementById('grandBal').textContent = formatRp(appData.grand_balance);
+      renderTabs();
+      renderActiveView();
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById('tabBar');
+      const tabs = ['S1','S2','S3','S4','S5','S6','S7','S8','EXP'];
+      bar.innerHTML = tabs.map(t => {
+        const label = t === 'EXP' ? 'Pengeluaran KAS' : t;
+        return `<button class="tab-btn ${activeTab === t ? 'active' : ''}" onclick="selectTab('${t}')">${label}</button>`;
+      }).join('');
+    }
+
+    function selectTab(t) {
+      activeTab = t;
+      renderTabs();
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      if (!appData) return;
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const container = document.getElementById('tableContainer');
+      const sub = document.getElementById('semSubtitle');
+
+      if (activeTab === 'EXP') {
+        sub.textContent = `Daftar Pengeluaran Kas Kelas (Total: ${formatRp(appData.grand_out)})`;
+        const rows = appData.expenses.filter(e =>
+          e.nama_barang.toLowerCase().includes(q) || e.semester.toLowerCase().includes(q)
+        );
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Semester</th>
+                <th>Tanggal</th>
+                <th style="text-align:left;">Nama Barang / Keperluan</th>
+                <th>Jumlah</th>
+                <th>Harga Satuan</th>
+                <th>Total Harga</th>
+                <th style="text-align:left;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((e, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${escapeHtml(e.semester)}</strong></td>
+                  <td>${escapeHtml(e.tanggal)}</td>
+                  <td style="text-align:left;">${escapeHtml(e.nama_barang)}</td>
+                  <td>${Number(e.jumlah)}</td>
+                  <td>${formatRp(e.harga_satuan)}</td>
+                  <td class="paid">${formatRp(e.total_harga)}</td>
+                  <td style="text-align:left;">${escapeHtml(e.keterangan || '-')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      const sem = appData.semesters[activeTab];
+      sub.textContent = `${sem.code} (${sem.period}) — Masuk: ${formatRp(sem.kas_masuk)} | Keluar: ${formatRp(sem.pengeluaran)} | Selisih: ${formatRp(sem.selisih)}`;
+      const filtered = sem.students.filter(s => s.nama.toLowerCase().includes(q));
+
+      const monthCols = [0, 0, 0, 0, 0, 0];
+      filtered.forEach(s => {
+        s.months.forEach((v, idx) => {
+          if (typeof v === 'number') monthCols[idx] += v;
+        });
+      });
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th class="name-col">Nama Mahasiswa/i</th>
+              ${sem.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}
+              <th>Total Dibayar</th>
+              <th>Belum Lunas</th>
+              <th style="text-align:left;">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(s => `
+              <tr>
+                <td>${Number(s.no)}</td>
+                <td class="name-col">${escapeHtml(s.nama)}</td>
+                ${s.months.map(v => {
+                  if (typeof v === 'number') return `<td class="paid">${formatRp(v)}</td>`;
+                  if (typeof v === 'string' && v.toLowerCase() === 'belum lunas') return `<td class="unpaid">Belum Lunas</td>`;
+                  return `<td>-</td>`;
+                }).join('')}
+                <td><strong>${formatRp(s.total_dibayar)}</strong></td>
+                <td>${s.belum_lunas > 0 ? `<span style="color:var(--red);font-weight:700;">${Number(s.belum_lunas)} Bln</span>` : '0'}</td>
+                <td style="text-align:left;">${escapeHtml(s.keterangan || '-')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              <td class="name-col">TOTAL ${escapeHtml(sem.code)}</td>
+              ${monthCols.map(v => `<td>${formatRp(v)}</td>`).join('')}
+              <td>${formatRp(sem.kas_masuk)}</td>
+              <td>-</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>`;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
