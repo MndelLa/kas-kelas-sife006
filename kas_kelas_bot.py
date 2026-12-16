@@ -341,7 +341,6 @@ def parse_natural_payment_line(line: str, actor: str = "") -> tuple[bool, str]:
     if not raw:
         return False, ""
 
-    # Format pipe eksplisit: bayar Nama | bulan1, bulan2 | tahun [| nominal]
     if "|" in raw and re.match(r"^(bayar|lunas|belum|hapus|reset)\s+", raw, re.IGNORECASE):
         cmd_word = raw.split()[0].lower()
         rest = raw.partition(" ")[2].strip()
@@ -369,7 +368,6 @@ def parse_natural_payment_line(line: str, actor: str = "") -> tuple[bool, str]:
             res = apply_iuran_updates(matches[0][0], matches[0][1], targets, val, actor)
             return True, "✅ *Kas Diperbarui:*\n" + "\n".join(f"• {u}" for u in res)
 
-    # Mode Shorthand Natural (misal: 'franda januari 10k', 'airin jan feb 10k', 'belum agil desember')
     text_clean = re.sub(r"[/&]+", " ", raw)
     tokens = text_clean.split()
     if len(tokens) < 2:
@@ -412,7 +410,6 @@ def parse_natural_payment_line(line: str, actor: str = "") -> tuple[bool, str]:
     if not found_months or not name_tokens:
         return False, ""
 
-    # Mendukung lebih dari satu nama dipisah koma (misal: 'franda, airin januari 10k')
     raw_name_str = " ".join(name_tokens)
     name_candidates = [n.strip() for n in raw_name_str.split(",") if n.strip()]
 
@@ -656,15 +653,9 @@ def call_gemini_api(prompt: str, json_mode: bool = False) -> str | None:
 
 
 def parse_with_gemini_ai(message_text: str, actor: str = "") -> tuple[bool, str]:
-    """
-    Memahami kalimat bahasa Indonesia bebas dari Bendahara (Franda, Airin, Viola),
-    seperti 'tolong catetin agil bayar kas januari 10rb' atau 'beli penghapus 2 biji 15k'.
-    Jika pesan hanya obrolan grup biasa, mengembalikan (False, '') agar bot tetap diam.
-    """
     if not GEMINI_API_KEY:
         return False, ""
 
-    # Hindari memanggil AI untuk pesan sangat pendek atau sapaan umum
     if len(message_text.strip()) < 6:
         return False, ""
 
@@ -1362,27 +1353,63 @@ def send_fonnte(target: str, message: str, file_path: str | None = None):
     if not FONNTE_TOKEN:
         print("[FONNTE SKIP] FONNTE_TOKEN belum diisi.", flush=True)
         return
+    if not target:
+        print("[FONNTE SKIP] Target kosong.", flush=True)
+        return
     url = "https://api.fonnte.com/send"
     headers = {"Authorization": FONNTE_TOKEN}
     payload = {"target": target, "message": message}
-    if file_path and os.path.exists(file_path):
-        with open(file_path, "rb") as f:
-            requests.post(url, headers=headers, data=payload, files={"file": f}, timeout=30)
-    else:
-        requests.post(url, headers=headers, data=payload, timeout=15)
+    try:
+        if file_path and os.path.exists(file_path):
+            with open(file_path, "rb") as f:
+                resp = requests.post(url, headers=headers, data=payload, files={"file": f}, timeout=30)
+        else:
+            resp = requests.post(url, headers=headers, data=payload, timeout=15)
+        print(f"[FONNTE SEND] target={target} status={resp.status_code} body={resp.text[:160]}", flush=True)
+    except Exception as exc:
+        print(f"[FONNTE ERROR] target={target} err={exc}", flush=True)
+
+
+def group_id_fallback(raw_sender: str, sender: str) -> str:
+    return sender or raw_sender
 
 
 # ================= HANDLER UTAMA WEBHOOK GRUP KELAS =================
 def handle_kas_kelas_webhook(data: dict) -> bool:
     ev = data.get("_ev") if isinstance(data.get("_ev"), dict) else {}
-    sender = str(ev.get("group_id") or ev.get("reply_target") or data.get("sender") or "").strip()
-    reply_target = str(ev.get("reply_target") or sender).strip()
-    pesan = str(ev.get("text") or data.get("message") or "").strip()
+    raw_sender = str(data.get("sender") or "").strip()
+    sender = str(
+        ev.get("group_id")
+        or (raw_sender if "@g.us" in raw_sender else "")
+        or ev.get("reply_target")
+        or raw_sender
+    ).strip()
+    reply_target = str(ev.get("reply_target") or group_id_fallback(raw_sender, sender)).strip()
+    pesan = str(
+        ev.get("text")
+        or data.get("message")
+        or data.get("pesan")
+        or data.get("text")
+        or ""
+    ).strip()
+    is_grp = bool(
+        ev.get("is_group")
+        or data.get("isgroup")
+        or ("@g.us" in sender)
+        or ("@g.us" in raw_sender)
+    )
+
+    print(
+        f"[KAS WEBHOOK IN] is_grp={is_grp} sender={sender} reply_target={reply_target} msg={pesan[:80]!r}",
+        flush=True,
+    )
+
     if not pesan:
         return False
 
-    if pesan.lower() == "cek id grup" and "@g.us" in sender:
-        send_fonnte(reply_target, f"🆔 Group ID grup ini adalah:\n`{sender}`")
+    if "cek id grup" in pesan.lower() and is_grp:
+        gid_val = sender or raw_sender
+        send_fonnte(reply_target, f"🆔 Group ID grup ini adalah:\n`{gid_val}`")
         return True
 
     if GRUP_KAS_KELAS and sender != GRUP_KAS_KELAS:
