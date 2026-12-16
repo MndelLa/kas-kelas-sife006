@@ -233,6 +233,7 @@ def init_kas_db() -> None:
                 );
                 """
             )
+            cur.execute("ALTER TABLE kas_kelas_mahasiswa DROP COLUMN IF EXISTS nim;")
             cur.execute(
                 """
                 CREATE TABLE IF NOT EXISTS kas_kelas_iuran (
@@ -264,7 +265,6 @@ def init_kas_db() -> None:
                 """
             )
 
-            # Sinkronkan daftar 35 mahasiswa sesuai file Excel resmi 01SIFE006
             for no_urut, nama, catatan in STUDENTS_SEED:
                 cur.execute(
                     """
@@ -275,7 +275,6 @@ def init_kas_db() -> None:
                     (no_urut, nama, catatan),
                 )
 
-            # Isi data kas masuk awal dari Excel jika tabel iuran masih kosong
             cur.execute("SELECT COUNT(*) FROM kas_kelas_iuran;")
             if cur.fetchone()[0] == 0:
                 for no_urut, sem, bulan, nominal in INITIAL_IURAN:
@@ -288,7 +287,6 @@ def init_kas_db() -> None:
                         (no_urut, sem, bulan, nominal),
                     )
 
-            # Isi data pengeluaran awal dari Excel jika tabel pengeluaran masih kosong
             cur.execute("SELECT COUNT(*) FROM kas_kelas_pengeluaran;")
             if cur.fetchone()[0] == 0:
                 for sem, tgl, brg, qty, hrg, tot, ket in INITIAL_EXPENSES:
@@ -1269,73 +1267,4 @@ def index():
 def health():
     return jsonify({
         "status": "ok",
-        "service": "Kas Kelas 01SIFE006",
-        "timestamp": datetime.now(WIB).isoformat(),
-    }), 200
-
-
-@app.route("/api/summary", methods=["GET"])
-def api_summary():
-    return jsonify(get_summary_data()), 200
-
-
-@app.route("/download-excel", methods=["GET"])
-def download_excel():
-    xlsx_path = generate_excel_report()
-    return send_file(
-        xlsx_path,
-        as_attachment=True,
-        download_name=f"Laporan_Keuangan_01SIFE006_{datetime.now(WIB).strftime('%Y%m%d')}.xlsx",
-    )
-
-
-@app.route("/webhook", methods=["GET", "POST"])
-@app.route("/webhook/whatsapp", methods=["GET", "POST"])
-def fonnte_webhook():
-    if request.method == "GET":
-        return jsonify({"status": "ok", "webhook": "kas-kelas-01sife006 active"}), 200
-
-    payload = request.get_json(force=True, silent=True)
-    if not isinstance(payload, dict) or not payload:
-        if request.form:
-            payload = request.form.to_dict()
-        else:
-            raw = request.get_data(as_text=True) or ""
-            try:
-                parsed = json.loads(raw) if raw.strip() else {}
-                payload = parsed if isinstance(parsed, dict) else {}
-            except Exception:
-                payload = {}
-
-    print(f"[DIRECT WEBHOOK] keys={list(payload.keys())} payload={str(payload)[:250]}", flush=True)
-
-    raw_sender = str(payload.get("sender") or "").strip()
-    is_group = bool(payload.get("isgroup") or ("@g.us" in raw_sender))
-    sender_phone = str(
-        payload.get("memberlid")
-        or payload.get("member")
-        or ("" if is_group else raw_sender)
-    ).strip()
-    message_text = str(
-        payload.get("message")
-        or payload.get("pesan")
-        or payload.get("text")
-        or ""
-    ).strip()
-
-    normalized_payload = dict(payload)
-    normalized_payload["_ev"] = {
-        "sender_phone": sender_phone,
-        "reply_target": raw_sender,
-        "is_group": is_group,
-        "group_id": raw_sender if is_group else "",
-        "text": message_text,
-    }
-
-    handled = handle_kas_kelas_webhook(normalized_payload)
-    return jsonify({"status": "ok", "handled": handled}), 200
-
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "5000"))
-    app.run(host="0.0.0.0", port=port)
+        "service": "Kas Kelas 01SIFE
