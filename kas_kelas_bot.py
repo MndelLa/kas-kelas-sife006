@@ -26,6 +26,7 @@ WIB = timezone(timedelta(hours=7))
 # Franda (085707350344), Airin (+62 813-9968-5194), Viola (+62 895-0300-8446), Bot (081313012502)
 ADMIN_NUMBERS = {
     "6285707350344",  # Franda
+    "6285797350344",  # Franda (LID/alias Fonnte)
     "6281399685194",  # Airin
     "6289503008446",  # Viola
     "6281313012502",  # Bot WA
@@ -68,9 +69,57 @@ SEMESTERS_META = [
     ("S8", "Jan – Jun 2030", ["Status Kas Januari 2030", "Status Kas Februari 2030", "Status Kas Maret 2030", "Status Kas April 2030", "Status Kas Mei 2030", "Status Kas Juni 2030"]),
 ]
 
-SEED_STUDENTS = [(1, 'AGIL ROSADI', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (2, 'AHMAD RAFIDIN ALTAF', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (3, 'AIRIN AULIA RACHMAN', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]), (4, 'ARIF JAKSANA TELAUMBANUA', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (5, 'DAFFA RIJA MULYANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (6, 'FEYHAN ALEA AKBAR ZULFIKAR', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]), (7, 'FITRI AMELIA', [None, None, 30000, 10000, None, None], [None, None, None, None, None, None]), (8, 'FRANDA TEUNGKU MANDELLA', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]), (9, 'GHATAN ARYA WINDANA', [None, None, 30000, 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]), (10, 'JAELANI', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (11, 'KEYSIA VRISILIA SIBURIAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (12, 'M. RAYHAN REVOLI INDRATA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (13, 'MAURIC PAHLAN MAULANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (14, 'MIKAIL AHZAMI PUTRA SYAHRUDIN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (15, 'MOHAMAD ILYAS ISKANDAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (16, 'MUHAMMAD FAREL ARDIANTO', [None, None, 'Belum Lunas', 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]), (17, 'MUHAMMAD REVALL DANIEL AKBAR', [None, None, 'Belum Lunas', 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (18, 'MUHAMMAD RISQI MUCHTAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (19, 'MUHAMMAD RUNFAI MAULANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (20, 'MUTIARA DWI NURAZIZAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (21, 'NABILA MALA HAPSARI', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (22, 'NADIA CHARISMA LUTFI', [None, None, 30000, 10000, 10000, 10000], [10000, None, None, None, None, None]), (23, 'NADIA SALSABILA', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (24, 'PANDYA NUGRAHA PRATAMA', [None, None, 30000, 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]), (25, 'PARAS NURRFELIZIA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (26, 'RAINELDIS MOA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (27, 'RASYIFA ALFANDIO ARROSYID', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (28, 'RENDI SAFTIAWAN', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]), (29, 'RIZKI ARYA RACHMAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (30, 'SAID SAEFUDIN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (31, 'TATAG WAHYUDI SHUTARTO', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (32, 'VIOLA NUR KHOLIDAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]), (33, 'WAFA IHDY FAUZAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (34, 'YERIKHO CAESAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]), (35, 'YUDHA APRIANSAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None])]
+SEED_STUDENTS = [
+    (1, 'AGIL ROSADI', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (2, 'AHMAD RAFIDIN ALTAF', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (3, 'AIRIN AULIA RACHMAN', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]),
+    (4, 'ARIF JAKSANA TELAUMBANUA', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (5, 'DAFFA RIJA MULYANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (6, 'FEYHAN ALEA AKBAR ZULFIKAR', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]),
+    (7, 'FITRI AMELIA', [None, None, 30000, 10000, None, None], [None, None, None, None, None, None]),
+    (8, 'FRANDA TEUNGKU MANDELLA', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]),
+    (9, 'GHATAN ARYA WINDANA', [None, None, 30000, 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (10, 'JAELANI', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (11, 'KEYSIA VRISILIA SIBURIAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (12, 'M. RAYHAN REVOLI INDRATA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (13, 'MAURIC PAHLAN MAULANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (14, 'MIKAIL AHZAMI PUTRA SYAHRUDIN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (15, 'MOHAMAD ILYAS ISKANDAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (16, 'MUHAMMAD FAREL ARDIANTO', [None, None, 'Belum Lunas', 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (17, 'MUHAMMAD REVALL DANIEL AKBAR', [None, None, 'Belum Lunas', 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (18, 'MUHAMMAD RISQI MUCHTAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (19, 'MUHAMMAD RUNFAI MAULANA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (20, 'MUTIARA DWI NURAZIZAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (21, 'NABILA MALA HAPSARI', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (22, 'NADIA CHARISMA LUTFI', [None, None, 30000, 10000, 10000, 10000], [10000, None, None, None, None, None]),
+    (23, 'NADIA SALSABILA', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (24, 'PANDYA NUGRAHA PRATAMA', [None, None, 30000, 'Belum Lunas', 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (25, 'PARAS NURRFELIZIA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (26, 'RAINELDIS MOA', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (27, 'RASYIFA ALFANDIO ARROSYID', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (28, 'RENDI SAFTIAWAN', [None, None, 30000, 10000, 10000, 10000], [None, None, None, None, None, None]),
+    (29, 'RIZKI ARYA RACHMAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (30, 'SAID SAEFUDIN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (31, 'TATAG WAHYUDI SHUTARTO', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (32, 'VIOLA NUR KHOLIDAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+    (33, 'WAFA IHDY FAUZAN', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (34, 'YERIKHO CAESAR', [None, None, 30000, 10000, 10000, None], [None, None, None, None, None, None]),
+    (35, 'YUDHA APRIANSAH', [None, None, 30000, 10000, 'Belum Lunas', None], [None, None, None, None, None, None]),
+]
 
-SEED_EXPENSES = [('S1', 'Kabel Serat 7 Meter', 2, 70000, None), ('S1', 'Stop Kontak 4 Lubang (Non-Broco)', 1, 35000, None), ('S1', 'Stop Kontak 5 Lubang (Non-Broco)', 1, 35000, None), ('S1', 'Stop Kontak Broco 4 Lubang', 5, 70000, None), ('S1', 'Steker (Non-Broco)', 2, 15000, None), ('S1', 'Steker T', 2, 30000, None), ('S1', 'Steker Broco', 5, 20000, None), ('S1', 'Spidol (1 Dus)', 1, 90000, None), ('S1', 'Isi Spidol', 4, 20000, None), ('S1', 'Penghapus', 1, 13000, None), ('S1', 'Ongkos Jalan', 1, 62000, None)]
+SEED_EXPENSES = [
+    ('S1', 'Kabel Serat 7 Meter', 2, 70000, None),
+    ('S1', 'Stop Kontak 4 Lubang (Non-Broco)', 1, 35000, None),
+    ('S1', 'Stop Kontak 5 Lubang (Non-Broco)', 1, 35000, None),
+    ('S1', 'Stop Kontak Broco 4 Lubang', 5, 70000, None),
+    ('S1', 'Steker (Non-Broco)', 2, 15000, None),
+    ('S1', 'Steker T', 2, 30000, None),
+    ('S1', 'Steker Broco', 5, 20000, None),
+    ('S1', 'Spidol (1 Dus)', 1, 90000, None),
+    ('S1', 'Isi Spidol', 4, 20000, None),
+    ('S1', 'Penghapus', 1, 13000, None),
+    ('S1', 'Ongkos Jalan', 1, 62000, None),
+]
 
 
 # ================= KONEKSI & INISIALISASI DATABASE =================
@@ -198,6 +247,7 @@ def get_actor_label(phone: str) -> str:
     p = normalize_phone(phone)
     mapping = {
         "6285707350344": "Franda",
+        "6285797350344": "Franda",
         "6281399685194": "Airin",
         "6289503008446": "Viola",
         "6281313012502": "Bot",
@@ -1392,30 +1442,21 @@ def handle_kas_kelas_webhook(data: dict) -> bool:
         or data.get("text")
         or ""
     ).strip()
-    is_grp = bool(
-        ev.get("is_group")
-        or data.get("isgroup")
-        or ("@g.us" in sender)
-        or ("@g.us" in raw_sender)
-    )
 
     print(
-        f"[KAS WEBHOOK IN] is_grp={is_grp} sender={sender} reply_target={reply_target} msg={pesan[:80]!r}",
+        f"[KAS WEBHOOK IN] sender={sender} reply_target={reply_target} msg={pesan[:80]!r}",
         flush=True,
     )
 
     if not pesan:
         return False
 
-    if "cek id grup" in pesan.lower() and is_grp:
-        gid_val = sender or raw_sender
-        send_fonnte(reply_target, f"🆔 Group ID grup ini adalah:\n`{gid_val}`")
-        return True
-
-    if GRUP_KAS_KELAS and sender != GRUP_KAS_KELAS:
+    if GRUP_KAS_KELAS and sender and sender != GRUP_KAS_KELAS:
         return False
 
-    pengirim_asli = normalize_phone(ev.get("sender_phone") or data.get("member") or sender)
+    pengirim_asli = normalize_phone(
+        ev.get("sender_phone") or data.get("memberlid") or data.get("member") or raw_sender
+    )
     is_admin = pengirim_asli in ADMIN_NUMBERS
     pesan_lower = pesan.lower()
 
