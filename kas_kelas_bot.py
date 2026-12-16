@@ -162,6 +162,19 @@ def init_kas_db() -> None:
         with conn.cursor() as cur:
             cur.execute(
                 """
+                SELECT column_name
+                FROM information_schema.columns
+                WHERE table_name = 'kas_kelas_mahasiswa';
+                """
+            )
+            existing_cols = {r[0] for r in cur.fetchall()}
+            if existing_cols and "nama" not in existing_cols:
+                cur.execute("DROP TABLE IF EXISTS kas_kelas_iuran CASCADE;")
+                cur.execute("DROP TABLE IF EXISTS kas_kelas_pengeluaran CASCADE;")
+                cur.execute("DROP TABLE IF EXISTS kas_kelas_mahasiswa CASCADE;")
+
+            cur.execute(
+                """
                 CREATE TABLE IF NOT EXISTS kas_kelas_mahasiswa (
                     no_urut INTEGER PRIMARY KEY,
                     nama TEXT NOT NULL,
@@ -503,7 +516,6 @@ def generate_excel_report() -> str:
     tot_cell.fill = total_fill
     tot_cell.number_format = "#,##0"
 
-    # Tabel Rekap S1-S8 + Grafik
     recap_start = tot_exp_row + 3
     ws_exp.cell(row=recap_start, column=2, value="REKAPITULASI PER SEMESTER").font = bold_dark
     recap_hdr_row = recap_start + 1
@@ -692,12 +704,10 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
     low = text.lower().strip()
     actor = get_actor_label(sender_phone)
 
-    # 1. Menu
     if low in ("menu", "help", "bantuan", "panduan"):
         send_fonnte_text(reply_target, build_menu_text())
         return True
 
-    # 2. Rekap
     if low in ("rekap", "saldo", "ringkasan", "kas"):
         s = get_summary_data()
         lines = [
@@ -717,7 +727,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
         send_fonnte_text(reply_target, "\n".join(lines))
         return True
 
-    # 3. Excel
     if low in ("excel", "export", "laporan excel", "download excel"):
         send_fonnte_text(reply_target, "⏳ Sedang menyusun file Excel Laporan Kas 01SIFE006 (S1–S8)...")
         xlsx_path = generate_excel_report()
@@ -732,14 +741,12 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
                 os.remove(xlsx_path)
         return True
 
-    # 4. Analisa AI
     if low in ("analisa kas", "analisis kas", "analisa", "analisis"):
         s = get_summary_data()
         reply = analyze_with_gemini(s)
         send_fonnte_text(reply_target, reply)
         return True
 
-    # 5. Pengeluaran list
     if low in ("pengeluaran", "list pengeluaran", "riwayat pengeluaran"):
         s = get_summary_data()
         exps = s["expenses"]
@@ -755,7 +762,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
         send_fonnte_text(reply_target, "\n".join(lines))
         return True
 
-    # 6. Cek mahasiswa
     if low.startswith("cek "):
         target_name = text[4:].strip()
         student = find_student(target_name)
@@ -797,7 +803,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
         send_fonnte_text(reply_target, "\n".join(lines))
         return True
 
-    # 7. Tunggakan
     if low.startswith("tunggakan"):
         parts = low.split()
         target_month = None
@@ -840,19 +845,14 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
         send_fonnte_text(reply_target, "\n".join(lines))
         return True
 
-    # ========================================================
-    # PERINTAH KHUSUS BENDAHARA (ADMIN)
-    # ========================================================
     if not is_admin(sender_phone):
         return False
 
-    # Checklist WA
     chk_reply = handle_checklist_message(text, actor)
     if chk_reply:
         send_fonnte_text(reply_target, chk_reply)
         return True
 
-    # Catatan mahasiswa
     if low.startswith("catatan "):
         body = text[8:].strip()
         if "|" in body:
@@ -874,7 +874,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
             send_fonnte_text(reply_target, f"📝 Catatan *{student[1]}* diperbarui: _{note_txt}_")
             return True
 
-    # Hapus pengeluaran terakhir
     if low in ("hapus keluar terakhir", "hapus pengeluaran terakhir"):
         deleted = delete_last_pengeluaran()
         if not deleted:
@@ -886,7 +885,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
         )
         return True
 
-    # Catat pengeluaran: keluar <barang> <qty> <harga> atau keluar S2 | Barang | Qty | Harga | Ket
     if low.startswith("keluar "):
         body = text[7:].strip()
         if "|" in body:
@@ -925,7 +923,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
                     )
                     return True
 
-    # Hapus / tandai belum bayar: hapus <nama> <bulan...>
     if low.startswith("hapus ") or low.startswith("belum "):
         tokens = text.split()[1:]
         months_found = []
@@ -951,7 +948,6 @@ def handle_kas_kelas_webhook(payload: Dict[str, Any]) -> bool:
             )
             return True
 
-    # Input cepat pemasukan: <nama> <bulan...> [nominal]
     tokens = text.split()
     if len(tokens) >= 2:
         explicit_sem = None
