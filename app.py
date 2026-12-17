@@ -492,9 +492,8 @@ def generate_excel_report() -> str:
         ws["A1"].font = Font(bold=True, size=13, color="1E3A8A")
         ws["A1"].alignment = Alignment(horizontal="center")
 
-        headers = ["NO", "NAMA MAHASISWA/I"] + months + ["TOTAL DIBAYAR", "KETERANGAN"]
         ws.append([])
-        ws.append(headers)
+        ws.append(["NO", "NAMA MAHASISWA/I"] + months + ["TOTAL DIBAYAR", "KETERANGAN"])
         for col_idx in range(1, 11):
             c = ws.cell(row=3, column=col_idx)
             c.fill, c.font, c.alignment, c.border = header_fill, bold_white, Alignment(horizontal="center", vertical="center"), border
@@ -691,7 +690,7 @@ def handle_kas_kelas_webhook(ev: Dict[str, Any]) -> bool:
 
     if low in ("id", "id saya", "cek id", "whoami"):
         reply_text(
-            f"🪪 *IDENTITAS WA TERDETEKSI*\n• Member HP: `{ev['member_phone'] or '-'}`\n• Member LID: `{ev['member_lid'] or '-'}`\n• Group ID: `{ev['group_id'] or '-'}`\n• Status Admin: *{'YA (' + actor + ')' if is_adm else 'BUKAN ADMIN'}*"
+            f"🪪 *IDENTITAS WA TERDETEKSI*\n• Member HP: `{ev['member_phone'] or '-'}`\n• Member LID: `{ev['member_lid'] or '-'}`\n• Fallback HP: `{fallback_phone or '-'}`\n• Group ID: `{ev['group_id'] or '-'}`\n• Status Admin: *{'YA (' + actor + ')' if is_adm else 'BUKAN ADMIN'}*"
         )
         return True
 
@@ -1006,13 +1005,13 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <div class="p-2 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
             <div class="truncate">
               <span class="text-slate-400">[{{ wh.time }}]</span>
-              <span class="font-semibold {{ 'text-emerald-400' if wh.is_admin else 'text-amber-300' }}">{{ wh.member_phone or wh.member_lid }}</span>
+              <span class="font-semibold {{ 'text-emerald-400' if wh.is_admin else 'text-amber-300' }}">{{ wh.fallback_phone or wh.member_phone or wh.member_lid }}</span>
               <span class="text-slate-300">→ "{{ wh.text[:35] }}"</span>
-              <div class="text-[10px] text-slate-500">HP: {{ wh.member_phone or '-' }} | LID: {{ wh.member_lid or '-' }} | Grup: {{ 'Ya' if wh.is_group else 'Japri' }}</div>
+              <div class="text-[10px] text-slate-500">HP: {{ wh.member_phone or '-' }} | LID: {{ wh.member_lid or '-' }} | Fallback: {{ wh.fallback_phone or '-' }} | Grup: {{ 'Ya' if wh.is_group else 'Japri' }}</div>
             </div>
-            {% if not wh.is_admin and (wh.member_phone or wh.member_lid) %}
+            {% if not wh.is_admin and (wh.fallback_phone or wh.member_phone or wh.member_lid) %}
             <form method="POST" action="/web/admin/add" class="flex items-center gap-1 shrink-0">
-              <input type="hidden" name="phone" value="{{ wh.member_phone or wh.member_lid }}"/>
+              <input type="hidden" name="phone" value="{{ wh.fallback_phone or wh.member_phone or wh.member_lid }}"/>
               <input type="hidden" name="label" value="Admin Grup"/>
               <input type="password" name="pin" placeholder="PIN" required class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10px]"/>
               <button type="submit" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px]">+ Admin</button>
@@ -1026,7 +1025,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <form method="POST" action="/web/test-wa" class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
         <h3 class="font-semibold text-cyan-300 text-sm">5. Tes Kirim Pesan WA (Cek Koneksi Fonnte)</h3>
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" name="target" placeholder="6281297224294 / ID Grup" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs"/>
+          <input type="text" name="target" placeholder="6285797350344 / ID Grup" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs"/>
           <input type="password" name="pin" placeholder="PIN" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs"/>
         </div>
         <input type="text" name="message" value="Halo! Ini tes koneksi Bot Kas Kelas 01SIFE006." required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs"/>
@@ -1215,8 +1214,10 @@ def web_reset_excel():
     return redirect(url_for("index", msg="Seluruh data berhasil disinkronkan ulang sesuai master Excel 01SIFE006.", status="ok", panel="1"))
 
 
-@app.route("/web/test-wa", methods=["POST"])
+@app.route("/web/test-wa", methods=["GET", "POST"])
 def web_test_wa():
+    if request.method == "GET":
+        return redirect(url_for("index", panel="1"))
     if request.form.get("pin", "").strip() != ADMIN_WEB_PIN:
         return redirect(url_for("index", msg="PIN Bendahara salah!", status="err", panel="1"))
     res = send_fonnte_text(request.form.get("target", "").strip(), request.form.get("message", "").strip())
@@ -1263,8 +1264,10 @@ def fonnte_webhook():
     is_group = bool(payload.get("isgroup") or ("@g.us" in raw_sender))
     member_phone = normalize_phone(payload.get("member") or payload.get("pengirim") or ("" if is_group else raw_sender))
     member_lid = normalize_phone(payload.get("memberlid"))
-    candidates = [c for c in (member_phone, member_lid) if c]
-    fallback_phone = member_phone or member_lid
+    sender_lid = normalize_phone(payload.get("senderlid")) if not is_group else ""
+    candidates = [c for c in dict.fromkeys([member_phone, member_lid, sender_lid]) if c]
+    valid_hp = [c for c in candidates if c.startswith("62") and 10 <= len(c) <= 14]
+    fallback_phone = valid_hp[0] if valid_hp else ""
     message_text = str(payload.get("message") or payload.get("pesan") or payload.get("text") or "").strip()
 
     is_adm, _ = match_admin(candidates)
@@ -1275,6 +1278,7 @@ def fonnte_webhook():
             "group_id": raw_sender if is_group else "",
             "member_phone": member_phone,
             "member_lid": member_lid,
+            "fallback_phone": fallback_phone,
             "text": message_text,
             "is_admin": is_adm,
         })
